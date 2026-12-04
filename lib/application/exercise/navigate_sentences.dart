@@ -7,13 +7,11 @@ import 'package:daily_sentences/domain/sentence/sentence.dart';
 class SentenceSelection {
   const SentenceSelection({
     required this.contentVersion,
-    required this.language,
     required this.category,
     required this.packages,
   });
 
   final String contentVersion;
-  final String language;
   final String category;
   final List<PackageReference> packages;
 }
@@ -53,7 +51,7 @@ class NavigateSentences {
         'The selected category has no sentence packages.',
       );
     }
-    final selectionKey = '${selection.language}\u0000${selection.category}';
+    final selectionKey = selection.category;
     if (_selectionKey != selectionKey) {
       _repository.clearCache();
       _selectionKey = selectionKey;
@@ -113,7 +111,6 @@ class NavigateSentences {
   Future<SentencePackage> _load(SentenceSelection selection, int packageIndex) {
     return _repository.loadPackage(
       contentVersion: selection.contentVersion,
-      language: selection.language,
       category: selection.category,
       reference: selection.packages[packageIndex],
     );

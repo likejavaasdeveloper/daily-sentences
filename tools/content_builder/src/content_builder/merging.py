@@ -20,7 +20,6 @@ class SourceLocation:
 @dataclass(frozen=True)
 class SourceSentence:
     location: SourceLocation
-    language: str
     category: str
     sentence: str
     translation: str
@@ -29,7 +28,6 @@ class SourceSentence:
 
 @dataclass(frozen=True)
 class MergedSentence:
-    language: str
     category: str
     sentence: str
     translation: str
@@ -82,14 +80,11 @@ def merge_source_sentences(
     source_file_count: int,
     source_sentence_count: int,
 ) -> MergeResult:
-    candidates: dict[tuple[str, str], _MergeCandidate] = {}
+    candidates: dict[str, _MergeCandidate] = {}
     conflicts: list[ConflictIssue] = []
 
     for source_sentence in source_sentences:
-        key = (
-            normalize_for_matching(source_sentence.language),
-            normalize_for_matching(source_sentence.sentence),
-        )
+        key = normalize_for_matching(source_sentence.sentence)
         candidate = candidates.get(key)
         if candidate is None:
             candidate = _MergeCandidate(source_sentence)
@@ -125,7 +120,6 @@ def load_source_sentences(source_files: tuple[Path, ...]) -> tuple[SourceSentenc
             source_sentences.append(
                 SourceSentence(
                     location=SourceLocation(source_file, sentence_index),
-                    language=value["language"],
                     category=value["category"],
                     sentence=value["sentence"],
                     translation=value["translation"],
@@ -158,7 +152,6 @@ def _add_usage(candidate: _MergeCandidate, usage: str | None) -> None:
 def _to_merged_sentence(candidate: _MergeCandidate) -> MergedSentence:
     source_sentence = candidate.source_sentence
     return MergedSentence(
-        language=source_sentence.language,
         category=source_sentence.category,
         sentence=source_sentence.sentence,
         translation=source_sentence.translation,

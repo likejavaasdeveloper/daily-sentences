@@ -20,8 +20,8 @@ from content_builder.merging import (
 )
 from content_builder.validation import discover_source_files, validate_source_directory
 
-SCHEMA_VERSION = 1
-STATE_SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+STATE_SCHEMA_VERSION = 2
 PACKAGE_SIZE_LIMIT = 500
 
 
@@ -124,20 +124,19 @@ def _source_sentences(
 
 
 def _build_publication(merge_result: MergeResult) -> dict[str, Any]:
-    groups: dict[tuple[str, str], list[MergedSentence]] = {}
+    groups: dict[str, list[MergedSentence]] = {}
     for sentence in merge_result.sentences:
-        groups.setdefault((sentence.language, sentence.category), []).append(sentence)
+        groups.setdefault(sentence.category, []).append(sentence)
 
     packages: dict[str, bytes] = {}
-    languages: dict[str, list[dict[str, Any]]] = {}
-    for language, category in sorted(groups):
+    categories: list[dict[str, Any]] = []
+    for category in sorted(groups):
         package_references: list[dict[str, Any]] = []
-        sentences = groups[(language, category)]
+        sentences = groups[category]
         for start in range(0, len(sentences), PACKAGE_SIZE_LIMIT):
             package_sentences = sentences[start : start + PACKAGE_SIZE_LIMIT]
             package = {
                 "schemaVersion": SCHEMA_VERSION,
-                "language": language,
                 "category": category,
                 "sentences": [
                     {
@@ -159,7 +158,7 @@ def _build_publication(merge_result: MergeResult) -> dict[str, Any]:
                     "checksum": checksum,
                 }
             )
-        languages.setdefault(language, []).append(
+        categories.append(
             {
                 "code": category,
                 "sentenceCount": len(sentences),
@@ -169,22 +168,13 @@ def _build_publication(merge_result: MergeResult) -> dict[str, Any]:
 
     catalog_without_version = {
         "schemaVersion": SCHEMA_VERSION,
-        "languages": [
-            {
-                "code": language,
-                "sentenceCount": sum(
-                    category["sentenceCount"] for category in languages[language]
-                ),
-                "categories": languages[language],
-            }
-            for language in sorted(languages)
-        ],
+        "categories": categories,
     }
     content_version = _sha256_bytes(_json_bytes(catalog_without_version))
     catalog = {
         "schemaVersion": SCHEMA_VERSION,
         "contentVersion": content_version,
-        "languages": catalog_without_version["languages"],
+        "categories": catalog_without_version["categories"],
     }
     return {
         "catalog": catalog,
@@ -258,7 +248,6 @@ def _serialize_source_sentences(
     return [
         {
             "sentenceIndex": source_sentence.location.sentence_index,
-            "language": source_sentence.language,
             "category": source_sentence.category,
             "sentence": source_sentence.sentence,
             "translation": source_sentence.translation,
@@ -279,7 +268,6 @@ def _deserialize_source_sentences(
     return tuple(
         SourceSentence(
             location=SourceLocation(source_file, item["sentenceIndex"]),
-            language=item["language"],
             category=item["category"],
             sentence=item["sentence"],
             translation=item["translation"],

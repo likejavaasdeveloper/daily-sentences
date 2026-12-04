@@ -14,8 +14,6 @@ __pycache__/
 .ruff_cache/
 .venv/
 AGENTS.md
-docs/
-investigate/
 web/generated/
 tools/content_builder/.content-builder-state/
 *.log

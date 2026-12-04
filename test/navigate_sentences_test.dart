@@ -9,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('starts by loading only the required first package', () async {
     final repository = _FakePackageRepository({
-      'one': _package('French', 'Travel', 4),
-      'two': _package('French', 'Travel', 1),
+      'one': _package('travel', 4),
+      'two': _package('travel', 1),
     });
     final useCase = NavigateSentences(repository);
 
@@ -23,9 +23,9 @@ void main() {
 
   test('prefetches only the next package at two remaining sentences', () async {
     final repository = _FakePackageRepository({
-      'one': _package('French', 'Travel', 4),
-      'two': _package('French', 'Travel', 4),
-      'three': _package('French', 'Travel', 1),
+      'one': _package('travel', 4),
+      'two': _package('travel', 4),
+      'three': _package('travel', 1),
     });
     final useCase = NavigateSentences(repository);
     var position = await useCase.start(_selection(['one', 'two', 'three']));
@@ -40,10 +40,9 @@ void main() {
 
   test('navigates across a package boundary', () async {
     final repository = _FakePackageRepository({
-      'one': _package('French', 'Travel', 1),
+      'one': _package('travel', 1),
       'two': SentencePackage(
-        language: 'French',
-        category: 'Travel',
+        category: 'travel',
         sentences: const [
           Sentence(text: 'boundary', translation: 'b', usages: []),
         ],
@@ -59,31 +58,25 @@ void main() {
     expect(second.sentence.text, 'boundary');
   });
 
-  test(
-    'clears cache only when the selected language or category changes',
-    () async {
-      final repository = _FakePackageRepository({
-        'one': _package('French', 'Travel', 4),
-      });
-      final useCase = NavigateSentences(repository);
-      final travel = _selection(['one']);
+  test('clears cache only when the selected category changes', () async {
+    final repository = _FakePackageRepository({'one': _package('travel', 4)});
+    final useCase = NavigateSentences(repository);
+    final travel = _selection(['one']);
 
-      await useCase.start(travel);
-      await useCase.start(travel);
-      await useCase.start(
-        SentenceSelection(
-          contentVersion: 'version',
-          language: 'French',
-          category: 'Food',
-          packages: const [
-            PackageReference(path: 'one', sentenceCount: 4, checksum: 'one'),
-          ],
-        ),
-      );
+    await useCase.start(travel);
+    await useCase.start(travel);
+    await useCase.start(
+      SentenceSelection(
+        contentVersion: 'version',
+        category: 'food',
+        packages: const [
+          PackageReference(path: 'one', sentenceCount: 4, checksum: 'one'),
+        ],
+      ),
+    );
 
-      expect(repository.clearCount, 2);
-    },
-  );
+    expect(repository.clearCount, 2);
+  });
 
   test('rejects an empty package list', () {
     final useCase = NavigateSentences(_FakePackageRepository({}));
@@ -92,8 +85,7 @@ void main() {
       useCase.start(
         const SentenceSelection(
           contentVersion: 'version',
-          language: 'French',
-          category: 'Travel',
+          category: 'travel',
           packages: [],
         ),
       ),
@@ -108,17 +100,16 @@ void main() {
     final oldLoad = useCase.start(_selection(['old']));
     final currentLoad = useCase.start(_selection(['new'], category: 'Food'));
 
-    pending.complete(_package('French', 'Travel', 1));
+    pending.complete(_package('travel', 1));
 
     await expectLater(oldLoad, throwsA(isA<StaleSentenceLoadException>()));
     expect((await currentLoad).selection.category, 'Food');
   });
 }
 
-SentenceSelection _selection(List<String> paths, {String category = 'Travel'}) {
+SentenceSelection _selection(List<String> paths, {String category = 'travel'}) {
   return SentenceSelection(
     contentVersion: 'version',
-    language: 'French',
     category: category,
     packages: paths
         .map(
@@ -132,9 +123,8 @@ SentenceSelection _selection(List<String> paths, {String category = 'Travel'}) {
   );
 }
 
-SentencePackage _package(String language, String category, int count) {
+SentencePackage _package(String category, int count) {
   return SentencePackage(
-    language: language,
     category: category,
     sentences: List.generate(
       count,
@@ -161,7 +151,6 @@ class _FakePackageRepository implements SentencePackageRepository {
   @override
   Future<SentencePackage> loadPackage({
     required String contentVersion,
-    required String language,
     required String category,
     required PackageReference reference,
   }) async {
@@ -185,13 +174,12 @@ class _DelayedPackageRepository implements SentencePackageRepository {
   @override
   Future<SentencePackage> loadPackage({
     required String contentVersion,
-    required String language,
     required String category,
     required PackageReference reference,
   }) {
     if (reference.path == 'old') {
       return pending.future;
     }
-    return Future.value(_package('French', 'Food', 1));
+    return Future.value(_package('food', 1));
   }
 }

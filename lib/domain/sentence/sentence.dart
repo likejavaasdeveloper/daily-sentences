@@ -10,12 +10,7 @@ class Sentence {
 }
 
 class SentencePackage {
-  const SentencePackage({
-    required this.language,
-    required this.category,
-    required this.sentences,
-  });
-  final String language;
+  const SentencePackage({required this.category, required this.sentences});
   final String category;
   final List<Sentence> sentences;
 }

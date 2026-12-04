@@ -14,12 +14,12 @@ void main() {
       final provider = _FakeSpeechProvider();
       final notifier = _notifier(provider);
 
-      notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+      notifier.loadSentence(text: 'Bonjour');
       await _eventsComplete();
 
       expect(notifier.state.status, LearnSpeechStatus.unavailable);
       expect(provider.requests, isEmpty);
-      provider.emitVoices([_frenchVoice]);
+      provider.emitVoices([_englishVoice]);
       await _eventsComplete();
       expect(notifier.state.status, LearnSpeechStatus.ready);
       expect(provider.requests, isEmpty);
@@ -30,7 +30,7 @@ void main() {
     final provider = _FakeSpeechProvider(isSupported: false);
     final notifier = _notifier(provider);
 
-    notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+    notifier.loadSentence(text: 'Bonjour');
     await _eventsComplete();
 
     expect(notifier.state.status, LearnSpeechStatus.unavailable);
@@ -39,9 +39,9 @@ void main() {
   });
 
   test('plays only on request using normal then adjusted speed', () async {
-    final provider = _FakeSpeechProvider(voices: [_frenchVoice]);
+    final provider = _FakeSpeechProvider(voices: [_englishVoice]);
     final notifier = _notifier(provider);
-    notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+    notifier.loadSentence(text: 'Bonjour');
     await _eventsComplete();
 
     expect(notifier.state.rate, 1);
@@ -59,14 +59,14 @@ void main() {
 
   test('speech failure remains retryable and isolated', () async {
     final provider = _FakeSpeechProvider(
-      voices: [_frenchVoice],
+      voices: [_englishVoice],
       playbackResults: [
         const SpeechPlaybackException('synthesis failed'),
         Future<void>.value(),
       ],
     );
     final notifier = _notifier(provider);
-    notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+    notifier.loadSentence(text: 'Bonjour');
     await _eventsComplete();
 
     await notifier.play();
@@ -81,16 +81,16 @@ void main() {
     () async {
       final stalePlayback = Completer<void>();
       final provider = _FakeSpeechProvider(
-        voices: [_frenchVoice],
+        voices: [_englishVoice],
         playbackResults: [stalePlayback.future],
       );
       final notifier = _notifier(provider);
-      notifier.loadSentence(text: 'Old', language: 'fr-FR');
+      notifier.loadSentence(text: 'Old');
       await _eventsComplete();
       final oldPlay = notifier.play();
       await _eventsComplete();
 
-      notifier.loadSentence(text: 'New', language: 'fr-FR');
+      notifier.loadSentence(text: 'New');
       await _eventsComplete();
       stalePlayback.completeError(
         const SpeechPlaybackException('late failure'),
@@ -106,11 +106,11 @@ void main() {
     final firstPlayback = Completer<void>();
     final secondPlayback = Completer<void>();
     final provider = _FakeSpeechProvider(
-      voices: [_frenchVoice],
+      voices: [_englishVoice],
       playbackResults: [firstPlayback.future, secondPlayback.future],
     );
     final notifier = _notifier(provider);
-    notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+    notifier.loadSentence(text: 'Bonjour');
     await _eventsComplete();
     final first = notifier.play();
     final second = notifier.play();
@@ -127,9 +127,9 @@ void main() {
   test(
     'clear and dispose stop playback and release voice observation',
     () async {
-      final provider = _FakeSpeechProvider(voices: [_frenchVoice]);
+      final provider = _FakeSpeechProvider(voices: [_englishVoice]);
       final notifier = _notifier(provider);
-      notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+      notifier.loadSentence(text: 'Bonjour');
       await _eventsComplete();
 
       notifier.clearSentence();
@@ -142,10 +142,10 @@ void main() {
   );
 }
 
-const _frenchVoice = SpeechVoice(
-  id: 'fr',
-  name: 'French voice',
-  language: 'fr-FR',
+const _englishVoice = SpeechVoice(
+  id: 'en',
+  name: 'English voice',
+  language: 'en-US',
 );
 
 LearnSpeechNotifier _notifier(_FakeSpeechProvider provider) {

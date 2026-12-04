@@ -21,7 +21,7 @@ void main() {
     final client = MockClient((request) async {
       expect(request.url.path, '/daily-sentences/generated/catalog.json');
       return http.Response(
-        '{"schemaVersion":1,"contentVersion":"version","languages":[{"code":"French","sentenceCount":2,"categories":[{"code":"Greetings","sentenceCount":2,"packages":[{"path":"sentences/value.json","sentenceCount":2,"checksum":"value"}]}]}]}',
+        '{"schemaVersion":2,"contentVersion":"version","categories":[{"code":"greetings","sentenceCount":2,"packages":[{"path":"sentences/value.json","sentenceCount":2,"checksum":"value"}]}]}',
         200,
       );
     });
@@ -34,8 +34,7 @@ void main() {
 
     final catalog = await repository.loadCatalog();
 
-    expect(catalog.languages.single.code, 'French');
-    expect(catalog.languages.single.categories.single.code, 'Greetings');
+    expect(catalog.categories.single.code, 'greetings');
   });
 
   test('reports catalog request failures', () async {

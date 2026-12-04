@@ -27,18 +27,10 @@ class CatalogNavigationNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  void selectLanguage(String language) {
+  void selectCategory(String category) {
     final state = _state;
     if (state is CatalogReady) {
-      _state = state.selectLanguage(language);
-      notifyListeners();
-    }
-  }
-
-  void selectCategory(String language, String category) {
-    final state = _state;
-    if (state is CatalogReady) {
-      _state = state.selectCategory(language, category);
+      _state = state.selectCategory(category);
       notifyListeners();
     }
   }

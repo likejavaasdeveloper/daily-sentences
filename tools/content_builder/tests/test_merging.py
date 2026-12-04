@@ -14,14 +14,12 @@ def write_source(directory: Path, name: str, sentences: list[dict[str, str]]) ->
 
 def sentence(
     *,
-    language: str = "fr",
-    category: str = "Greetings",
+    category: str = "greetings",
     original: str = "Bonjour",
     translation: str = "سلام",
     usage: str | None = None,
 ) -> dict[str, str]:
     result = {
-        "language": language,
         "category": category,
         "sentence": original,
         "translation": translation,
@@ -49,7 +47,6 @@ def test_merges_normalized_duplicates_and_preserves_display_text(
         "second.json",
         [
             sentence(
-                language="FR",
                 original=" cafe\u0301 du matin ",
                 usage="Informal morning greeting",
             ),
@@ -64,7 +61,6 @@ def test_merges_normalized_duplicates_and_preserves_display_text(
 
     assert result.source_sentence_count == 3
     assert len(result.sentences) == 1
-    assert result.sentences[0].language == "fr"
     assert result.sentences[0].sentence == "Café  du matin"
     assert result.sentences[0].usages == (
         "Formal morning greeting",
@@ -106,7 +102,7 @@ def test_reports_category_conflict_with_both_locations(tmp_path: Path) -> None:
     second_file = write_source(
         tmp_path,
         "second.json",
-        [sentence(original=" bonjour ", category="Travel")],
+        [sentence(original=" bonjour ", category="travel")],
     )
 
     with pytest.raises(ContentConflictError) as raised:
@@ -123,7 +119,7 @@ def test_aggregates_translation_and_category_conflicts(tmp_path: Path) -> None:
     write_source(
         tmp_path,
         "second.json",
-        [sentence(original=" bonjour ", category="Travel", translation="درود")],
+        [sentence(original=" bonjour ", category="travel", translation="درود")],
     )
 
     with pytest.raises(ContentConflictError) as raised:

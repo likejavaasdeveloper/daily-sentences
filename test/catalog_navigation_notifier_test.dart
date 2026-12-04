@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('maps an empty catalog to the empty state', () async {
     final notifier = _notifier([
-      const Catalog(schemaVersion: 1, contentVersion: 'a', languages: []),
+      const Catalog(schemaVersion: 2, contentVersion: 'a', categories: []),
     ]);
 
     await notifier.load();
@@ -17,31 +17,25 @@ void main() {
     expect(notifier.state, isA<CatalogEmpty>());
   });
 
-  test('maps only catalog languages, categories, and counts', () async {
+  test('maps only catalog categories and counts', () async {
     final notifier = _notifier([
       Catalog(
-        schemaVersion: 1,
+        schemaVersion: 2,
         contentVersion: 'a',
-        languages: [
-          CatalogLanguage(
-            code: 'French',
-            sentenceCount: 3,
-            categories: [
-              const CatalogCategory(
-                code: 'Greetings',
-                sentenceCount: 2,
-                packages: [],
-              ),
-              const CatalogCategory(
-                code: 'Travel',
+        categories: [
+          const CatalogCategory(
+            code: 'greetings',
+            sentenceCount: 2,
+            packages: [],
+          ),
+          const CatalogCategory(
+            code: 'travel',
+            sentenceCount: 1,
+            packages: [
+              PackageReference(
+                path: 'sentences/value.json',
                 sentenceCount: 1,
-                packages: [
-                  PackageReference(
-                    path: 'sentences/value.json',
-                    sentenceCount: 1,
-                    checksum: 'value',
-                  ),
-                ],
+                checksum: 'value',
               ),
             ],
           ),
@@ -52,25 +46,16 @@ void main() {
     await notifier.load();
 
     final state = notifier.state as CatalogReady;
-    expect(state.languages.single.code, 'French');
-    expect(state.languages.single.sentenceCount, 3);
-    expect(state.languages.single.categories.map((item) => item.code), [
-      'Greetings',
-      'Travel',
-    ]);
-    expect(
-      state.languages.single.categories.last.packages.single.path,
-      'sentences/value.json',
-    );
-    notifier.selectLanguage('French');
-    notifier.selectCategory('French', 'Travel');
-    expect((notifier.state as CatalogReady).selectedCategory, 'Travel');
+    expect(state.categories.map((item) => item.code), ['greetings', 'travel']);
+    expect(state.categories.last.packages.single.path, 'sentences/value.json');
+    notifier.selectCategory('travel');
+    expect((notifier.state as CatalogReady).selectedCategory, 'travel');
   });
 
   test('exposes failure and retries the same use case', () async {
     final notifier = _notifier([
       StateError('network unavailable'),
-      const Catalog(schemaVersion: 1, contentVersion: 'a', languages: []),
+      const Catalog(schemaVersion: 2, contentVersion: 'a', categories: []),
     ]);
 
     await notifier.load();

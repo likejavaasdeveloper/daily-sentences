@@ -12,7 +12,7 @@ void main() {
   test('unsupported speech immediately switches to Rewrite', () async {
     final provider = _FakeSpeechProvider(isSupported: false);
     final notifier = _notifier(provider);
-    notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+    notifier.loadSentence(text: 'Bonjour');
 
     notifier.openExercise();
     await _eventsComplete();
@@ -23,7 +23,7 @@ void main() {
   test('no compatible voice switches to Rewrite after five seconds', () async {
     final provider = _FakeSpeechProvider();
     final notifier = _notifier(provider);
-    notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+    notifier.loadSentence(text: 'Bonjour');
 
     notifier.openExercise();
     await _eventsComplete();
@@ -38,11 +38,11 @@ void main() {
     () async {
       final provider = _FakeSpeechProvider();
       final notifier = _notifier(provider);
-      notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+      notifier.loadSentence(text: 'Bonjour');
       notifier.openExercise();
       await _eventsComplete();
 
-      provider.emitVoices([_frenchVoice]);
+      provider.emitVoices([_englishVoice]);
       await _eventsComplete();
       expect(notifier.state.mode, ExerciseMode.dictation);
       expect(notifier.state.canPlay, isTrue);
@@ -58,11 +58,11 @@ void main() {
 
   test('playback failure switches to Rewrite and preserves text', () async {
     final provider = _FakeSpeechProvider(
-      voices: [_frenchVoice],
+      voices: [_englishVoice],
       playbackResults: [const SpeechPlaybackException('failed')],
     );
     final notifier = _notifier(provider);
-    notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+    notifier.loadSentence(text: 'Bonjour');
     notifier.openExercise();
     await _eventsComplete();
     notifier.updateAnswer('my answer');
@@ -76,11 +76,11 @@ void main() {
   test('intentional cancellation does not switch to Rewrite', () async {
     final playback = Completer<void>();
     final provider = _FakeSpeechProvider(
-      voices: [_frenchVoice],
+      voices: [_englishVoice],
       playbackResults: [playback.future],
     );
     final notifier = _notifier(provider);
-    notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+    notifier.loadSentence(text: 'Bonjour');
     notifier.openExercise();
     await _eventsComplete();
     final play = notifier.play();
@@ -96,13 +96,13 @@ void main() {
   test('new sentence resets answer, reveal, and exercise mode', () async {
     final provider = _FakeSpeechProvider(isSupported: false);
     final notifier = _notifier(provider);
-    notifier.loadSentence(text: 'Old', language: 'fr-FR');
+    notifier.loadSentence(text: 'Old');
     notifier.openExercise();
     await _eventsComplete();
     notifier.updateAnswer('old answer');
     notifier.revealAnswer();
 
-    notifier.loadSentence(text: 'New', language: 'fr-FR');
+    notifier.loadSentence(text: 'New');
 
     expect(notifier.state.mode, ExerciseMode.learn);
     expect(notifier.state.enteredAnswer, isEmpty);
@@ -114,7 +114,7 @@ void main() {
     () {
       final provider = _FakeSpeechProvider();
       final notifier = _notifier(provider);
-      notifier.loadSentence(text: 'Bonjour monde', language: 'fr-FR');
+      notifier.loadSentence(text: 'Bonjour monde');
       notifier.updateAnswer('  BONJOUR, monde!  ');
 
       notifier.checkAnswer();
@@ -126,7 +126,7 @@ void main() {
   test('reveal does not change the entered answer', () {
     final provider = _FakeSpeechProvider();
     final notifier = _notifier(provider);
-    notifier.loadSentence(text: 'Bonjour', language: 'fr-FR');
+    notifier.loadSentence(text: 'Bonjour');
     notifier.updateAnswer('Bounjour');
 
     notifier.revealAnswer();
@@ -136,10 +136,10 @@ void main() {
   });
 }
 
-const _frenchVoice = SpeechVoice(
-  id: 'fr',
-  name: 'French voice',
-  language: 'fr-FR',
+const _englishVoice = SpeechVoice(
+  id: 'en',
+  name: 'English voice',
+  language: 'en-US',
 );
 
 ExerciseNotifier _notifier(_FakeSpeechProvider provider) {

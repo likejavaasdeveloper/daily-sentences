@@ -17,47 +17,43 @@ class LearnSpeechNotifier extends ChangeNotifier {
   LearnSpeechState _state = const LearnSpeechState.unavailable();
   StreamSubscription<SpeechAvailability>? _availabilitySubscription;
   String? _text;
-  String? _language;
   int _sentenceGeneration = 0;
   int _playbackGeneration = 0;
 
   LearnSpeechState get state => _state;
 
-  void loadSentence({required String text, required String language}) {
+  void loadSentence({required String text}) {
     final generation = ++_sentenceGeneration;
     _playbackGeneration++;
     _controlSpeech.stop();
     unawaited(_availabilitySubscription?.cancel());
     _text = text;
-    _language = language;
     _state = _mapper.mapDiscovering(_state.rate);
     notifyListeners();
-    _availabilitySubscription = _controlSpeech
-        .observeAvailability(language)
-        .listen(
-          (availability) {
-            if (generation != _sentenceGeneration) {
-              return;
-            }
-            if (!availability.isAvailable &&
-                _state.status == LearnSpeechStatus.playing) {
-              _playbackGeneration++;
-              _controlSpeech.stop();
-            }
-            if (_state.status != LearnSpeechStatus.playing ||
-                !availability.isAvailable) {
-              _state = _mapper.mapAvailability(availability, _state.rate);
-              notifyListeners();
-            }
-          },
-          onError: (Object error) {
-            if (generation != _sentenceGeneration) {
-              return;
-            }
-            _state = _mapper.mapFailure(_state.rate, error);
-            notifyListeners();
-          },
-        );
+    _availabilitySubscription = _controlSpeech.observeAvailability().listen(
+      (availability) {
+        if (generation != _sentenceGeneration) {
+          return;
+        }
+        if (!availability.isAvailable &&
+            _state.status == LearnSpeechStatus.playing) {
+          _playbackGeneration++;
+          _controlSpeech.stop();
+        }
+        if (_state.status != LearnSpeechStatus.playing ||
+            !availability.isAvailable) {
+          _state = _mapper.mapAvailability(availability, _state.rate);
+          notifyListeners();
+        }
+      },
+      onError: (Object error) {
+        if (generation != _sentenceGeneration) {
+          return;
+        }
+        _state = _mapper.mapFailure(_state.rate, error);
+        notifyListeners();
+      },
+    );
   }
 
   void setRate(double rate) {
@@ -67,8 +63,7 @@ class LearnSpeechNotifier extends ChangeNotifier {
 
   Future<void> play() async {
     final text = _text;
-    final language = _language;
-    if (text == null || language == null || !_state.canPlay) {
+    if (text == null || !_state.canPlay) {
       return;
     }
     final generation = ++_playbackGeneration;
@@ -76,15 +71,11 @@ class LearnSpeechNotifier extends ChangeNotifier {
     _state = _mapper.mapPlaying(_state.rate, voiceName);
     notifyListeners();
     try {
-      await _controlSpeech.play(
-        text: text,
-        language: language,
-        rate: _state.rate,
-      );
+      await _controlSpeech.play(text: text, rate: _state.rate);
       if (generation != _playbackGeneration) {
         return;
       }
-      await _refreshAvailability(language);
+      await _refreshAvailability();
     } on Object catch (error) {
       if (generation != _playbackGeneration) {
         return;
@@ -98,7 +89,6 @@ class LearnSpeechNotifier extends ChangeNotifier {
     _sentenceGeneration++;
     _playbackGeneration++;
     _text = null;
-    _language = null;
     _controlSpeech.stop();
     unawaited(_availabilitySubscription?.cancel());
     _availabilitySubscription = null;
@@ -108,10 +98,8 @@ class LearnSpeechNotifier extends ChangeNotifier {
     }
   }
 
-  Future<void> _refreshAvailability(String language) async {
-    await for (final availability in _controlSpeech.observeAvailability(
-      language,
-    )) {
+  Future<void> _refreshAvailability() async {
+    await for (final availability in _controlSpeech.observeAvailability()) {
       _state = _mapper.mapAvailability(availability, _state.rate);
       notifyListeners();
       return;

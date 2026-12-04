@@ -15,14 +15,11 @@ class ManageExercise {
   final ControlSpeech _controlSpeech;
   final CompareAnswer _comparator;
 
-  Stream<SpeechAvailability> observeAvailability(String language) =>
-      _controlSpeech.observeAvailability(language);
+  Stream<SpeechAvailability> observeAvailability() =>
+      _controlSpeech.observeAvailability();
 
-  Future<void> play({
-    required String text,
-    required String language,
-    required double rate,
-  }) => _controlSpeech.play(text: text, language: language, rate: rate);
+  Future<void> play({required String text, required double rate}) =>
+      _controlSpeech.play(text: text, rate: rate);
 
   void stop() => _controlSpeech.stop();
 

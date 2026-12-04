@@ -18,7 +18,6 @@ class ExerciseNotifier extends ChangeNotifier {
   final ExerciseMapper _mapper;
   ExerciseState _state = const ExerciseState.learn();
   String? _text;
-  String? _language;
   StreamSubscription<SpeechAvailability>? _availabilitySubscription;
   Timer? _discoveryTimer;
   int _playbackGeneration = 0;
@@ -28,7 +27,7 @@ class ExerciseNotifier extends ChangeNotifier {
 
   ExerciseState get state => _state;
 
-  void loadSentence({required String text, required String language}) {
+  void loadSentence({required String text}) {
     ++_playbackGeneration;
     ++_exerciseGeneration;
     _cancelDiscovery();
@@ -36,7 +35,6 @@ class ExerciseNotifier extends ChangeNotifier {
     _availabilitySubscription = null;
     _manageExercise.stop();
     _text = text;
-    _language = language;
     _fallbackLocked = false;
     _discoveredVoice = false;
     _state = const ExerciseState.learn();
@@ -59,44 +57,38 @@ class ExerciseNotifier extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    final language = _language;
-    if (language == null) {
-      return;
-    }
     final generation = ++_exerciseGeneration;
     _state = _mapper.discovering(_state);
     notifyListeners();
     unawaited(_availabilitySubscription?.cancel());
-    _availabilitySubscription = _manageExercise
-        .observeAvailability(language)
-        .listen(
-          (availability) {
-            if (generation != _exerciseGeneration ||
-                _fallbackLocked ||
-                _state.mode == ExerciseMode.learn) {
-              return;
-            }
-            if (!availability.isSupported || availability.voice == null) {
-              if (availability.isSupported) {
-                if (_discoveredVoice) {
-                  _fallbackToRewrite();
-                }
-                return;
-              }
-              _fallbackToRewrite();
-              return;
-            }
-            _cancelDiscovery();
-            _discoveredVoice = true;
-            _state = _mapper.available(_state, availability);
-            notifyListeners();
-          },
-          onError: (_) {
-            if (generation == _exerciseGeneration) {
+    _availabilitySubscription = _manageExercise.observeAvailability().listen(
+      (availability) {
+        if (generation != _exerciseGeneration ||
+            _fallbackLocked ||
+            _state.mode == ExerciseMode.learn) {
+          return;
+        }
+        if (!availability.isSupported || availability.voice == null) {
+          if (availability.isSupported) {
+            if (_discoveredVoice) {
               _fallbackToRewrite();
             }
-          },
-        );
+            return;
+          }
+          _fallbackToRewrite();
+          return;
+        }
+        _cancelDiscovery();
+        _discoveredVoice = true;
+        _state = _mapper.available(_state, availability);
+        notifyListeners();
+      },
+      onError: (_) {
+        if (generation == _exerciseGeneration) {
+          _fallbackToRewrite();
+        }
+      },
+    );
     _discoveryTimer = Timer(ManageExercise.discoveryTimeout, () {
       if (generation == _exerciseGeneration &&
           !_fallbackLocked &&
@@ -114,9 +106,7 @@ class ExerciseNotifier extends ChangeNotifier {
 
   Future<void> play() async {
     final text = _text;
-    final language = _language;
     if (text == null ||
-        language == null ||
         !_state.canPlay ||
         _state.mode != ExerciseMode.dictation) {
       return;
@@ -125,11 +115,7 @@ class ExerciseNotifier extends ChangeNotifier {
     _state = _mapper.playing(_state);
     notifyListeners();
     try {
-      await _manageExercise.play(
-        text: text,
-        language: language,
-        rate: _state.rate,
-      );
+      await _manageExercise.play(text: text, rate: _state.rate);
       if (generation != _playbackGeneration) {
         return;
       }
@@ -189,7 +175,6 @@ class ExerciseNotifier extends ChangeNotifier {
     _availabilitySubscription = null;
     _manageExercise.stop();
     _text = null;
-    _language = null;
     _fallbackLocked = false;
     _discoveredVoice = false;
     _state = const ExerciseState.learn();

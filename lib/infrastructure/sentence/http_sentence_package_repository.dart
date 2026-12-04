@@ -23,7 +23,6 @@ class HttpSentencePackageRepository implements SentencePackageRepository {
   @override
   Future<SentencePackage> loadPackage({
     required String contentVersion,
-    required String language,
     required String category,
     required PackageReference reference,
   }) async {
@@ -31,11 +30,7 @@ class HttpSentencePackageRepository implements SentencePackageRepository {
     return _cache.obtain(
       contentVersion: contentVersion,
       key: reference.path,
-      load: () => _fetchPackage(
-        language: language,
-        category: category,
-        reference: reference,
-      ),
+      load: () => _fetchPackage(category: category, reference: reference),
     );
   }
 
@@ -43,7 +38,6 @@ class HttpSentencePackageRepository implements SentencePackageRepository {
   void clearCache() => _cache.clear();
 
   Future<SentencePackage> _fetchPackage({
-    required String language,
     required String category,
     required PackageReference reference,
   }) async {
@@ -81,21 +75,13 @@ class HttpSentencePackageRepository implements SentencePackageRepository {
     try {
       _requireFields(decoded, const {
         'schemaVersion',
-        'language',
         'category',
         'sentences',
       }, 'package');
-      if (_readInt(decoded, 'schemaVersion') != 1) {
-        throw const FormatException('schemaVersion must be 1.');
+      if (_readInt(decoded, 'schemaVersion') != 2) {
+        throw const FormatException('schemaVersion must be 2.');
       }
-      final packageLanguage = _readString(decoded, 'language');
       final packageCategory = _readString(decoded, 'category');
-      if (packageLanguage != language) {
-        throw FormatException(
-          'language "$packageLanguage" does not match catalog language '
-          '"$language".',
-        );
-      }
       if (packageCategory != category) {
         throw FormatException(
           'category "$packageCategory" does not match catalog category '
@@ -119,7 +105,6 @@ class HttpSentencePackageRepository implements SentencePackageRepository {
         sentences.add(_decodeSentence(sentenceValues[index], index));
       }
       return SentencePackage(
-        language: packageLanguage,
         category: packageCategory,
         sentences: List.unmodifiable(sentences),
       );
