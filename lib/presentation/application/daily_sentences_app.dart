@@ -1,5 +1,5 @@
 import 'package:daily_sentences/composition/app_composition.dart';
-import 'package:daily_sentences/presentation/home/home_page.dart';
+import 'package:daily_sentences/presentation/category_menu/category_menu_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -14,10 +14,11 @@ class DailySentencesApp extends StatelessWidget {
 
     return MaterialApp(
       title: applicationName,
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
       ),
-      home: const HomePage(),
+      home: const CategoryMenuPage(),
     );
   }
 }

@@ -2,23 +2,11 @@ class Catalog {
   const Catalog({
     required this.schemaVersion,
     required this.contentVersion,
-    required this.languages,
+    required this.categories,
   });
 
   final int schemaVersion;
   final String contentVersion;
-  final List<CatalogLanguage> languages;
-}
-
-class CatalogLanguage {
-  const CatalogLanguage({
-    required this.code,
-    required this.sentenceCount,
-    required this.categories,
-  });
-
-  final String code;
-  final int sentenceCount;
   final List<CatalogCategory> categories;
 }
 

@@ -111,67 +111,70 @@ def verify_artifact(artifact: Path, base_href: str) -> list[str]:
     if catalog_path.is_file():
         try:
             catalog = _json(catalog_path)
-            if catalog.get("schemaVersion") != 1:
-                errors.append("generated/catalog.json: schemaVersion must be 1")
+            if catalog.get("schemaVersion") != 2:
+                errors.append("generated/catalog.json: schemaVersion must be 2")
             content_version = catalog.get("contentVersion")
             if not isinstance(content_version, str) or len(content_version) != 64:
                 errors.append("generated/catalog.json: contentVersion must be a SHA-256 value")
-            languages = catalog.get("languages")
-            if not isinstance(languages, list):
-                errors.append("generated/catalog.json: languages must be an array")
+            if "language" in catalog or "languages" in catalog:
+                errors.append(
+                    "generated/catalog.json: obsolete language fields are not allowed"
+                )
+            categories = catalog.get("categories")
+            if not isinstance(categories, list):
+                errors.append("generated/catalog.json: categories must be an array")
             else:
-                for language_index, language in enumerate(languages):
-                    if not isinstance(language, dict):
+                for category_index, category in enumerate(categories):
+                    if not isinstance(category, dict):
                         errors.append(
-                            f"generated/catalog.json: languages[{language_index}] must be an object"
+                            f"generated/catalog.json: categories[{category_index}] must be an object"
                         )
                         continue
-                    categories = language.get("categories")
-                    if not isinstance(categories, list):
+                    code = category.get("code")
+                    if not isinstance(code, str):
                         errors.append(
-                            f"generated/catalog.json: languages[{language_index}].categories "
-                            "must be an array"
+                            f"generated/catalog.json: categories[{category_index}].code "
+                            "must be a string"
                         )
                         continue
-                    for category_index, category in enumerate(categories):
-                        if not isinstance(category, dict):
+                    packages = category.get("packages")
+                    if not isinstance(packages, list):
+                        continue
+                    for package in packages:
+                        if not isinstance(package, dict):
                             continue
-                        packages = category.get("packages")
-                        if not isinstance(packages, list):
+                        path_value = package.get("path")
+                        checksum = package.get("checksum")
+                        sentence_count = package.get("sentenceCount")
+                        if not isinstance(path_value, str) or not isinstance(checksum, str):
                             continue
-                        for package in packages:
-                            if not isinstance(package, dict):
-                                continue
-                            path_value = package.get("path")
-                            checksum = package.get("checksum")
-                            sentence_count = package.get("sentenceCount")
-                            if not isinstance(path_value, str) or not isinstance(checksum, str):
-                                continue
-                            package_path = artifact / "generated" / path_value
-                            if not package_path.is_file():
-                                errors.append(
-                                    f"{path_value}: catalog package is missing"
-                                )
-                                continue
-                            actual = hashlib.sha256(package_path.read_bytes()).hexdigest()
-                            if actual != checksum:
-                                errors.append(
-                                    f"{path_value}: package checksum mismatch"
-                                )
-                            try:
-                                package_json = _json(package_path)
-                            except (json.JSONDecodeError, ValueError) as error:
-                                errors.append(f"{path_value}: invalid JSON: {error}")
-                                continue
-                            sentences = package_json.get("sentences")
-                            if (
-                                not isinstance(sentences, list)
-                                or len(sentences) != sentence_count
-                                or len(sentences) > 500
-                            ):
-                                errors.append(
-                                    f"{path_value}: sentence count or package limit is invalid"
-                                )
+                        package_path = artifact / "generated" / path_value
+                        if not package_path.is_file():
+                            errors.append(f"{path_value}: catalog package is missing")
+                            continue
+                        actual = hashlib.sha256(package_path.read_bytes()).hexdigest()
+                        if actual != checksum:
+                            errors.append(f"{path_value}: package checksum mismatch")
+                        try:
+                            package_json = _json(package_path)
+                        except (json.JSONDecodeError, ValueError) as error:
+                            errors.append(f"{path_value}: invalid JSON: {error}")
+                            continue
+                        if package_json.get("schemaVersion") != 2:
+                            errors.append(f"{path_value}: schemaVersion must be 2")
+                        if "language" in package_json:
+                            errors.append(f"{path_value}: language is not allowed")
+                        if package_json.get("category") != code:
+                            errors.append(f"{path_value}: category does not match catalog")
+                        sentences = package_json.get("sentences")
+                        if (
+                            not isinstance(sentences, list)
+                            or len(sentences) != sentence_count
+                            or len(sentences) > 500
+                        ):
+                            errors.append(
+                                f"{path_value}: sentence count or package limit is invalid"
+                            )
         except (json.JSONDecodeError, ValueError) as error:
             errors.append(f"generated/catalog.json: invalid JSON: {error}")
 

@@ -14,19 +14,17 @@ class ControlSpeech {
 
   final SpeechProvider _provider;
 
-  Stream<SpeechAvailability> observeAvailability(String language) async* {
-    yield _availability(language, _provider.voices);
+  static const englishLanguage = 'en-US';
+
+  Stream<SpeechAvailability> observeAvailability() async* {
+    yield _availability(_provider.voices);
     await for (final voices in _provider.voicesChanged) {
-      yield _availability(language, voices);
+      yield _availability(voices);
     }
   }
 
-  Future<void> play({
-    required String text,
-    required String language,
-    required double rate,
-  }) async {
-    final voice = selectSuitableVoice(language, _provider.voices);
+  Future<void> play({required String text, required double rate}) async {
+    final voice = selectSuitableVoice(englishLanguage, _provider.voices);
     if (!_provider.isSupported || voice == null) {
       throw const SpeechPlaybackException(
         'No suitable voice is available for this language.',
@@ -34,7 +32,12 @@ class ControlSpeech {
     }
     _provider.stop();
     await _provider.speak(
-      SpeechRequest(text: text, language: language, voice: voice, rate: rate),
+      SpeechRequest(
+        text: text,
+        language: englishLanguage,
+        voice: voice,
+        rate: rate,
+      ),
     );
   }
 
@@ -42,10 +45,10 @@ class ControlSpeech {
 
   void dispose() => _provider.dispose();
 
-  SpeechAvailability _availability(String language, List<SpeechVoice> voices) {
+  SpeechAvailability _availability(List<SpeechVoice> voices) {
     return SpeechAvailability(
       isSupported: _provider.isSupported,
-      voice: selectSuitableVoice(language, voices),
+      voice: selectSuitableVoice(englishLanguage, voices),
     );
   }
 }

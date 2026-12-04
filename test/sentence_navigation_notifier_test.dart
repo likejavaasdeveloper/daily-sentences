@@ -13,13 +13,13 @@ void main() {
   test('exposes loading, failure, and successful retry states', () async {
     final repository = _ResultRepository([
       StateError('offline'),
-      _package('French', 'Travel', ['one']),
+      _package('travel', ['one']),
     ]);
     final notifier = _notifier(repository);
     final states = <Type>[];
     notifier.addListener(() => states.add(notifier.state.runtimeType));
 
-    await notifier.loadSelection(_selection('Travel', 'travel'));
+    await notifier.loadSelection(_selection('travel', 'travel'));
     expect(notifier.state, isA<SentenceNavigationFailure>());
     await notifier.retry();
 
@@ -38,10 +38,10 @@ void main() {
   test('a new sentence receives fresh temporary exercise state', () async {
     final notifier = _notifier(
       _ResultRepository([
-        _package('French', 'Travel', ['one', 'two']),
+        _package('travel', ['one', 'two']),
       ]),
     );
-    await notifier.loadSelection(_selection('Travel', 'travel'));
+    await notifier.loadSelection(_selection('travel', 'travel'));
     notifier.updateAnswer('temporary answer');
     notifier.revealAnswer();
     final edited = notifier.state as SentenceNavigationReady;
@@ -60,29 +60,48 @@ void main() {
     final pending = Completer<SentencePackage>();
     final repository = _SelectionRepository(pending);
     final notifier = _notifier(repository);
-    final oldLoad = notifier.loadSelection(_selection('Travel', 'old'));
-    final currentLoad = notifier.loadSelection(_selection('Food', 'new'));
+    final oldLoad = notifier.loadSelection(_selection('travel', 'old'));
+    final currentLoad = notifier.loadSelection(_selection('food', 'new'));
     await currentLoad;
 
-    pending.complete(_package('French', 'Travel', ['old']));
+    pending.complete(_package('travel', ['old']));
     await oldLoad;
 
     final state = notifier.state as SentenceNavigationReady;
-    expect(state.position.selection.category, 'Food');
+    expect(state.position.selection.category, 'food');
     expect(state.position.sentence.text, 'new');
   });
 
   test('clear selection ignores an in-flight completion', () async {
     final pending = Completer<SentencePackage>();
     final notifier = _notifier(_PendingRepository(pending));
-    final load = notifier.loadSelection(_selection('Travel', 'old'));
+    final load = notifier.loadSelection(_selection('travel', 'old'));
 
     notifier.clearSelection();
-    pending.complete(_package('French', 'Travel', ['old']));
+    pending.complete(_package('travel', ['old']));
     await load;
 
     expect(notifier.state, isA<SentenceNavigationIdle>());
   });
+
+  test(
+    'silent clear invalidates selection without notifying listeners',
+    () async {
+      final notifier = _notifier(
+        _ResultRepository([
+          _package('travel', ['one']),
+        ]),
+      );
+      await notifier.loadSelection(_selection('travel', 'travel'));
+      var notifications = 0;
+      notifier.addListener(() => notifications++);
+
+      notifier.clearSelection(notify: false);
+
+      expect(notifier.state, isA<SentenceNavigationIdle>());
+      expect(notifications, 0);
+    },
+  );
 }
 
 SentenceNavigationNotifier _notifier(SentencePackageRepository repository) {
@@ -95,19 +114,13 @@ SentenceNavigationNotifier _notifier(SentencePackageRepository repository) {
 SentenceSelection _selection(String category, String path) {
   return SentenceSelection(
     contentVersion: 'version',
-    language: 'French',
     category: category,
     packages: [PackageReference(path: path, sentenceCount: 2, checksum: path)],
   );
 }
 
-SentencePackage _package(
-  String language,
-  String category,
-  List<String> sentences,
-) {
+SentencePackage _package(String category, List<String> sentences) {
   return SentencePackage(
-    language: language,
     category: category,
     sentences: sentences
         .map(
@@ -132,7 +145,6 @@ class _ResultRepository implements SentencePackageRepository {
   @override
   Future<SentencePackage> loadPackage({
     required String contentVersion,
-    required String language,
     required String category,
     required PackageReference reference,
   }) async {
@@ -155,14 +167,13 @@ class _SelectionRepository implements SentencePackageRepository {
   @override
   Future<SentencePackage> loadPackage({
     required String contentVersion,
-    required String language,
     required String category,
     required PackageReference reference,
   }) {
     if (reference.path == 'old') {
       return pending.future;
     }
-    return Future.value(_package('French', 'Food', ['new']));
+    return Future.value(_package('food', ['new']));
   }
 }
 
@@ -177,7 +188,6 @@ class _PendingRepository implements SentencePackageRepository {
   @override
   Future<SentencePackage> loadPackage({
     required String contentVersion,
-    required String language,
     required String category,
     required PackageReference reference,
   }) => pending.future;

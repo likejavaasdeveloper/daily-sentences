@@ -64,9 +64,9 @@ def write_minimal_artifact(artifact: Path) -> None:
     (generated / "catalog.json").write_text(
         json.dumps(
             {
-                "schemaVersion": 1,
+                "schemaVersion": 2,
                 "contentVersion": "0" * 64,
-                "languages": [],
+                "categories": [],
             }
         ),
         encoding="utf-8",
@@ -78,6 +78,26 @@ def test_accepts_empty_valid_deployment_artifact(tmp_path: Path) -> None:
     write_minimal_artifact(artifact)
 
     assert MODULE.verify_artifact(artifact, "/daily-sentences/") == []
+
+
+def test_rejects_schema_one_and_language_catalog(tmp_path: Path) -> None:
+    artifact = tmp_path / "web"
+    write_minimal_artifact(artifact)
+    (artifact / "generated" / "catalog.json").write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "contentVersion": "0" * 64,
+                "languages": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    errors = MODULE.verify_artifact(artifact, "/daily-sentences/")
+
+    assert any("schemaVersion must be 2" in error for error in errors)
+    assert any("obsolete language fields" in error for error in errors)
 
 
 def test_rejects_authoring_and_builder_state(tmp_path: Path) -> None:

@@ -36,28 +36,16 @@ class HttpCatalogRepository implements CatalogRepository {
     }
     try {
       return Catalog(
-        schemaVersion: _readInt(decoded, 'schemaVersion'),
+        schemaVersion: _readSchemaVersion(decoded),
         contentVersion: _readString(decoded, 'contentVersion'),
-        languages: _readList(
+        categories: _readList(
           decoded,
-          'languages',
-        ).map(_decodeLanguage).toList(growable: false),
+          'categories',
+        ).map(_decodeCategory).toList(growable: false),
       );
     } on FormatException catch (error) {
       throw CatalogLoadException(error.message);
     }
-  }
-
-  CatalogLanguage _decodeLanguage(Object? value) {
-    final decoded = _readObject(value, 'language');
-    return CatalogLanguage(
-      code: _readString(decoded, 'code'),
-      sentenceCount: _readInt(decoded, 'sentenceCount'),
-      categories: _readList(
-        decoded,
-        'categories',
-      ).map(_decodeCategory).toList(growable: false),
-    );
   }
 
   CatalogCategory _decodeCategory(Object? value) {
@@ -79,6 +67,14 @@ class HttpCatalogRepository implements CatalogRepository {
       sentenceCount: _readInt(decoded, 'sentenceCount'),
       checksum: _readString(decoded, 'checksum'),
     );
+  }
+
+  int _readSchemaVersion(Map<String, dynamic> value) {
+    final version = _readInt(value, 'schemaVersion');
+    if (version != 2) {
+      throw const FormatException('schemaVersion must be 2.');
+    }
+    return version;
   }
 
   Map<String, dynamic> _readObject(Object? value, String name) {

@@ -17,8 +17,7 @@ def write_source(directory: Path, name: str, sentences: list[dict[str, str]]) ->
 
 def sentence(index: int = 0) -> dict[str, str]:
     return {
-        "language": "fr",
-        "category": "Greetings",
+        "category": "greetings",
         "sentence": f"Bonjour {index}",
         "translation": f"سلام {index}",
     }
@@ -45,8 +44,8 @@ def test_generates_valid_empty_catalog(tmp_path: Path) -> None:
 
     assert result.mode == "full"
     assert result.unique_sentence_count == 0
-    assert catalog["schemaVersion"] == 1
-    assert catalog["languages"] == []
+    assert catalog["schemaVersion"] == 2
+    assert catalog["categories"] == []
     assert len(catalog["contentVersion"]) == 64
     assert not (tmp_path / "generated" / "sentences").exists()
 
@@ -58,15 +57,12 @@ def test_generates_catalog_package_and_checksum(tmp_path: Path) -> None:
 
     result = prepare(source_directory, tmp_path)
     catalog = read_json(tmp_path / "generated" / "catalog.json")
-    language = catalog["languages"][0]
-    category = language["categories"][0]
+    category = catalog["categories"][0]
     package_reference = category["packages"][0]
     package_file = tmp_path / "generated" / package_reference["path"]
 
     assert result.package_count == 1
-    assert language["code"] == "fr"
-    assert language["sentenceCount"] == 1
-    assert category["code"] == "Greetings"
+    assert category["code"] == "greetings"
     assert category["sentenceCount"] == 1
     assert package_reference["sentenceCount"] == 1
     assert (
@@ -87,7 +83,7 @@ def test_bounds_packages_to_500_sentences(tmp_path: Path) -> None:
 
     prepare(source_directory, tmp_path)
     catalog = read_json(tmp_path / "generated" / "catalog.json")
-    packages = catalog["languages"][0]["categories"][0]["packages"]
+    packages = catalog["categories"][0]["packages"]
 
     assert [package["sentenceCount"] for package in packages] == [500, 1]
 
@@ -136,6 +132,27 @@ def test_missing_or_incompatible_state_falls_back_to_full(tmp_path: Path) -> Non
 
     assert first_result.mode == "full"
     assert second_result.mode == "full"
+
+
+def test_state_and_packages_contain_no_language_fields(tmp_path: Path) -> None:
+    source_directory = tmp_path / "content"
+    source_directory.mkdir()
+    write_source(source_directory, "source.json", [sentence()])
+
+    prepare(source_directory, tmp_path)
+    catalog = read_json(tmp_path / "generated" / "catalog.json")
+    package_path = (
+        tmp_path / "generated" / catalog["categories"][0]["packages"][0]["path"]
+    )
+    state = read_json(tmp_path / "state" / "state.json")
+
+    assert "language" not in catalog
+    assert "language" not in read_json(package_path)
+    assert all(
+        "language" not in item
+        for source in state["sources"].values()
+        for item in source["sentences"]
+    )
 
 
 def test_preserves_previous_output_when_validation_fails(tmp_path: Path) -> None:

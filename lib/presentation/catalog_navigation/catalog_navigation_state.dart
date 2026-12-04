@@ -15,29 +15,18 @@ class CatalogEmpty extends CatalogNavigationState {
 class CatalogReady extends CatalogNavigationState {
   const CatalogReady({
     required this.contentVersion,
-    required this.languages,
-    this.selectedLanguage,
+    required this.categories,
     this.selectedCategory,
   });
 
   final String contentVersion;
-  final List<CatalogLanguageItem> languages;
-  final String? selectedLanguage;
+  final List<CatalogCategoryItem> categories;
   final String? selectedCategory;
 
-  CatalogReady selectLanguage(String language) {
+  CatalogReady selectCategory(String category) {
     return CatalogReady(
       contentVersion: contentVersion,
-      languages: languages,
-      selectedLanguage: language,
-    );
-  }
-
-  CatalogReady selectCategory(String language, String category) {
-    return CatalogReady(
-      contentVersion: contentVersion,
-      languages: languages,
-      selectedLanguage: language,
+      categories: categories,
       selectedCategory: category,
     );
   }
@@ -47,18 +36,6 @@ class CatalogFailure extends CatalogNavigationState {
   const CatalogFailure(this.message);
 
   final String message;
-}
-
-class CatalogLanguageItem {
-  const CatalogLanguageItem({
-    required this.code,
-    required this.sentenceCount,
-    required this.categories,
-  });
-
-  final String code;
-  final int sentenceCount;
-  final List<CatalogCategoryItem> categories;
 }
 
 class CatalogCategoryItem {
@@ -71,4 +48,13 @@ class CatalogCategoryItem {
   final String code;
   final int sentenceCount;
   final List<PackageReference> packages;
+
+  String get displayTitle => code
+      .split('_')
+      .map(
+        (part) => part.isEmpty
+            ? part
+            : '${part[0].toUpperCase()}${part.substring(1)}',
+      )
+      .join(' ');
 }

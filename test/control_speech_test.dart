@@ -6,21 +6,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('prefers an exact voice-language match', () {
-    const exact = SpeechVoice(id: 'exact', name: 'Exact', language: 'fr-FR');
+    const exact = SpeechVoice(id: 'exact', name: 'Exact', language: 'en-US');
     const compatible = SpeechVoice(
       id: 'compatible',
       name: 'Compatible',
-      language: 'fr-CA',
+      language: 'en-GB',
     );
 
-    expect(selectSuitableVoice('fr-FR', [compatible, exact]), exact);
+    expect(selectSuitableVoice('en-US', [compatible, exact]), exact);
   });
 
   test('uses a compatible voice only within the same language', () {
     const compatible = SpeechVoice(
       id: 'compatible',
       name: 'Compatible',
-      language: 'fr-CA',
+      language: 'en-GB',
     );
     const unrelated = SpeechVoice(
       id: 'unrelated',
@@ -28,20 +28,20 @@ void main() {
       language: 'de-DE',
     );
 
-    expect(selectSuitableVoice('fr-FR', [unrelated, compatible]), compatible);
-    expect(selectSuitableVoice('fa-IR', [unrelated, compatible]), isNull);
+    expect(selectSuitableVoice('en-US', [unrelated, compatible]), compatible);
+    expect(selectSuitableVoice('fr-FR', [unrelated, compatible]), isNull);
     expect(selectSuitableVoice('x-private', [compatible]), isNull);
   });
 
   test('stops previous playback before starting another request', () async {
     final provider = FakeSpeechProvider(
       voices: [
-        const SpeechVoice(id: 'voice', name: 'Voice', language: 'fr-FR'),
+        const SpeechVoice(id: 'voice', name: 'Voice', language: 'en-US'),
       ],
     );
     final useCase = ControlSpeech(provider);
 
-    await useCase.play(text: 'Bonjour', language: 'fr-FR', rate: 1);
+    await useCase.play(text: 'Bonjour', rate: 1);
 
     expect(provider.stopCalls, 1);
     expect(provider.requests.single.text, 'Bonjour');
@@ -57,7 +57,7 @@ void main() {
     final useCase = ControlSpeech(provider);
 
     expect(
-      useCase.play(text: 'Bonjour', language: 'fr-FR', rate: 1),
+      useCase.play(text: 'Bonjour', rate: 1),
       throwsA(isA<SpeechPlaybackException>()),
     );
     expect(provider.requests, isEmpty);

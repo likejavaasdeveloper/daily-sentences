@@ -20,8 +20,7 @@ def write_source(directory: Path, name: str, content: object) -> Path:
 
 def valid_sentence() -> dict[str, str]:
     return {
-        "language": "de",
-        "category": "Greetings",
+        "category": "greetings",
         "sentence": "Guten Morgen",
         "translation": "صبح بخیر",
     }
@@ -47,7 +46,7 @@ def test_discovers_flat_json_files_automatically(tmp_path: Path) -> None:
     assert result.sentence_count == 2
 
 
-def test_accepts_multiple_languages_and_categories_in_one_file(tmp_path: Path) -> None:
+def test_accepts_multiple_categories_in_one_file(tmp_path: Path) -> None:
     write_source(
         tmp_path,
         "sentences.json",
@@ -55,8 +54,7 @@ def test_accepts_multiple_languages_and_categories_in_one_file(tmp_path: Path) -
             "sentences": [
                 valid_sentence(),
                 {
-                    "language": "fr-FR",
-                    "category": "Travel",
+                    "category": "travel",
                     "sentence": "Où est la gare ?",
                     "translation": "ایستگاه کجاست؟",
                     "usage": "Asking for directions",
@@ -109,7 +107,6 @@ def test_reports_invalid_root_contract(
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("language", ""),
         ("category", "   "),
         ("sentence", None),
         ("translation", 7),
@@ -150,49 +147,22 @@ def test_reports_unknown_sentence_field_and_invalid_usage_position(
 
 
 @pytest.mark.parametrize(
-    "language",
+    ("category", "expected_message"),
     [
-        "de",
-        "fr-FR",
-        "zh-Hant-TW",
-        "sl-rozaj-biske-1994",
-        "de-CH-1901",
-        "en-a-myext-b-another-x-private",
-        "x-private",
-        "i-klingon",
+        ("Greetings", 'field "category" must be a lowercase snake_case code'),
+        ("status-update", 'field "category" must be a lowercase snake_case code'),
+        ("_leading", 'field "category" must be a lowercase snake_case code'),
+        ("trailing_", 'field "category" must be a lowercase snake_case code'),
+        ("double__underscore", 'field "category" must be a lowercase snake_case code'),
     ],
 )
-def test_accepts_valid_bcp47_language_tags(tmp_path: Path, language: str) -> None:
-    sentence = valid_sentence()
-    sentence["language"] = language
-    write_source(tmp_path, "source.json", {"sentences": [sentence]})
-
-    result = validate_source_directory(tmp_path)
-
-    assert result.sentence_count == 1
-
-
-@pytest.mark.parametrize(
-    "language",
-    [
-        "French",
-        "en_US",
-        "en-",
-        "e",
-        "en--US",
-        "en-US-u",
-        "en-US-u-ca-u-nu",
-        "de-1901-1901",
-        "x",
-        " en-US",
-    ],
-)
-def test_rejects_invalid_bcp47_language_tags_at_sentence_position(
+def test_rejects_invalid_category_codes_at_sentence_position(
     tmp_path: Path,
-    language: str,
+    category: str,
+    expected_message: str,
 ) -> None:
     sentence = valid_sentence()
-    sentence["language"] = language
+    sentence["category"] = category
     source_file = write_source(
         tmp_path,
         "source.json",
@@ -204,7 +174,19 @@ def test_rejects_invalid_bcp47_language_tags_at_sentence_position(
 
     message = str(raised.value)
     assert f"{source_file}: sentences[0]" in message
-    assert 'field "language" must be a valid BCP 47 language tag' in message
+    assert expected_message in message
+
+
+def test_rejects_obsolete_language_field(tmp_path: Path) -> None:
+    sentence = valid_sentence()
+    sentence["language"] = "en"
+    source_file = write_source(tmp_path, "source.json", {"sentences": [sentence]})
+
+    with pytest.raises(ContentValidationError) as raised:
+        validate_source_directory(tmp_path)
+
+    assert f"{source_file}: sentences[0]" in str(raised.value)
+    assert 'unknown field "language"' in str(raised.value)
 
 
 def test_reports_each_invalid_sentence_position(tmp_path: Path) -> None:

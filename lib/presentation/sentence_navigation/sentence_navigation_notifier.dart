@@ -99,13 +99,15 @@ class SentenceNavigationNotifier extends ChangeNotifier {
     }
   }
 
-  void clearSelection() {
+  void clearSelection({bool notify = true}) {
     _requestGeneration++;
     _selection = null;
     _position = null;
     _retryMoveNext = false;
     _navigateSentences.clearSelection();
     _state = const SentenceNavigationIdle();
-    notifyListeners();
+    if (notify) {
+      notifyListeners();
+    }
   }
 }

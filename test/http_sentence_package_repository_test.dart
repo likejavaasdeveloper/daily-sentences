@@ -21,7 +21,7 @@ void main() {
     'loads only the requested package and reuses its cached result',
     () async {
       const body =
-          '{"schemaVersion":1,"language":"French","category":"Travel",'
+          '{"schemaVersion":2,"category":"travel",'
           '"sentences":[{"sentence":"Bonjour","translation":"Hello",'
           '"usages":[]}]}';
       final reference = _reference(body, 1);
@@ -37,14 +37,12 @@ void main() {
 
       final first = await repository.loadPackage(
         contentVersion: 'version',
-        language: 'French',
-        category: 'Travel',
+        category: 'travel',
         reference: reference,
       );
       final second = await repository.loadPackage(
         contentVersion: 'version',
-        language: 'French',
-        category: 'Travel',
+        category: 'travel',
         reference: reference,
       );
 
@@ -56,7 +54,7 @@ void main() {
 
   test('deduplicates concurrent HTTP requests', () async {
     const body =
-        '{"schemaVersion":1,"language":"French","category":"Travel",'
+        '{"schemaVersion":2,"category":"travel",'
         '"sentences":[{"sentence":"Bonjour","translation":"Hello",'
         '"usages":[]}]}';
     final reference = _reference(body, 1);
@@ -70,14 +68,12 @@ void main() {
     await Future.wait([
       repository.loadPackage(
         contentVersion: 'version',
-        language: 'French',
-        category: 'Travel',
+        category: 'travel',
         reference: reference,
       ),
       repository.loadPackage(
         contentVersion: 'version',
-        language: 'French',
-        category: 'Travel',
+        category: 'travel',
         reference: reference,
       ),
     ]);
@@ -98,8 +94,7 @@ void main() {
     expect(
       repository.loadPackage(
         contentVersion: 'version',
-        language: 'French',
-        category: 'Travel',
+        category: 'travel',
         reference: reference,
       ),
       throwsA(
@@ -117,20 +112,20 @@ void main() {
     () async {
       final invalidBodies = <String, String>{
         'schemaVersion':
-            '{"schemaVersion":2,"language":"French","category":"Travel",'
+            '{"schemaVersion":1,"category":"travel",'
             '"sentences":[{"sentence":"a","translation":"b","usages":[]}]}',
         'language':
-            '{"schemaVersion":1,"language":"Spanish","category":"Travel",'
+            '{"schemaVersion":2,"language":"en","category":"travel",'
             '"sentences":[{"sentence":"a","translation":"b","usages":[]}]}',
         'category':
-            '{"schemaVersion":1,"language":"French","category":"Food",'
+            '{"schemaVersion":2,"category":"food",'
             '"sentences":[{"sentence":"a","translation":"b","usages":[]}]}',
         'sentence count':
-            '{"schemaVersion":1,"language":"French","category":"Travel",'
+            '{"schemaVersion":2,"category":"travel",'
             '"sentences":[{"sentence":"a","translation":"b","usages":[]},'
             '{"sentence":"c","translation":"d","usages":[]}]}',
         'unknown':
-            '{"schemaVersion":1,"language":"French","category":"Travel",'
+            '{"schemaVersion":2,"category":"travel",'
             '"sentences":[{"sentence":"a","translation":"b","usages":[],"id":1}]}',
       };
       for (final entry in invalidBodies.entries) {
@@ -142,8 +137,7 @@ void main() {
         await expectLater(
           repository.loadPackage(
             contentVersion: 'version',
-            language: 'French',
-            category: 'Travel',
+            category: 'travel',
             reference: reference,
           ),
           throwsA(
@@ -170,8 +164,7 @@ void main() {
     expect(
       repository.loadPackage(
         contentVersion: 'version',
-        language: 'French',
-        category: 'Travel',
+        category: 'travel',
         reference: reference,
       ),
       throwsA(isA<SentencePackageLoadException>()),

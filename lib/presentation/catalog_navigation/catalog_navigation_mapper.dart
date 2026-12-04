@@ -5,25 +5,17 @@ class CatalogNavigationMapper {
   const CatalogNavigationMapper();
 
   CatalogNavigationState mapCatalog(Catalog catalog) {
-    if (catalog.languages.isEmpty) {
+    if (catalog.categories.isEmpty) {
       return const CatalogEmpty();
     }
     return CatalogReady(
       contentVersion: catalog.contentVersion,
-      languages: catalog.languages
+      categories: catalog.categories
           .map(
-            (language) => CatalogLanguageItem(
-              code: language.code,
-              sentenceCount: language.sentenceCount,
-              categories: language.categories
-                  .map(
-                    (category) => CatalogCategoryItem(
-                      code: category.code,
-                      sentenceCount: category.sentenceCount,
-                      packages: category.packages,
-                    ),
-                  )
-                  .toList(growable: false),
+            (category) => CatalogCategoryItem(
+              code: category.code,
+              sentenceCount: category.sentenceCount,
+              packages: category.packages,
             ),
           )
           .toList(growable: false),
