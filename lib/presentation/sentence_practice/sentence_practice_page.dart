@@ -56,7 +56,7 @@ class _SentencePracticePageState extends State<SentencePracticePage> {
   @override
   void dispose() {
     _sentenceNavigation.removeListener(_onSentenceNavigationChanged);
-    _sentenceNavigation.clearSelection();
+    _sentenceNavigation.clearSelection(notify: false);
     _learnSpeech.clearSentence(notify: false);
     _exercise.clearSentence(notify: false);
     super.dispose();

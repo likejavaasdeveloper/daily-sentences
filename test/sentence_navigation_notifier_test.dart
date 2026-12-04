@@ -83,6 +83,25 @@ void main() {
 
     expect(notifier.state, isA<SentenceNavigationIdle>());
   });
+
+  test(
+    'silent clear invalidates selection without notifying listeners',
+    () async {
+      final notifier = _notifier(
+        _ResultRepository([
+          _package('travel', ['one']),
+        ]),
+      );
+      await notifier.loadSelection(_selection('travel', 'travel'));
+      var notifications = 0;
+      notifier.addListener(() => notifications++);
+
+      notifier.clearSelection(notify: false);
+
+      expect(notifier.state, isA<SentenceNavigationIdle>());
+      expect(notifications, 0);
+    },
+  );
 }
 
 SentenceNavigationNotifier _notifier(SentencePackageRepository repository) {
