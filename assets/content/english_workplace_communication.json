@@ -35,6 +35,132 @@
       "sentence": "I tried it, but the issue still persists.",
       "translation": "آن را امتحان کردم، اما مشکل همچنان پابرجاست.",
       "usage": "برای گزارش اینکه یک اقدام انجام شده اما مشکل هنوز برطرف نشده است."
+    },
+    {
+      "category": "communication",
+      "sentence": "see how it works.",
+      "translation": "ببینید چگونه کار می‌کند.",
+      "usage": "برای پیشنهاد اینکه کسی نحوه کارکرد یک ابزار یا فرایند را بررسی کند."
+    },
+    {
+      "category": "availability",
+      "sentence": "I'm not available after 5 PM.",
+      "translation": "بعد از ساعت ۵ عصر در دسترس نیستم.",
+      "usage": "برای اطلاع دادن درباره محدودیت زمانی در دسترس بودن."
+    },
+    {
+      "category": "scheduling",
+      "sentence": "we can check it tomorrow.",
+      "translation": "می‌توانیم فردا آن را بررسی کنیم.",
+      "usage": "برای پیشنهاد موکول کردن بررسی یک موضوع به روز بعد."
+    },
+    {
+      "category": "communication",
+      "sentence": "I'll share the report with you tomorrow.",
+      "translation": "گزارش را فردا با شما به اشتراک می‌گذارم.",
+      "usage": "برای اطلاع دادن درباره زمان ارسال یا به‌اشتراک‌گذاری یک گزارش."
+    },
+    {
+      "category": "troubleshooting",
+      "sentence": "Do you happen to have any idea what might be wrong?",
+      "translation": "احیاناً می‌دانید مشکل ممکن است از کجا باشد؟",
+      "usage": "برای پرسیدن مؤدبانه درباره علت احتمالی یک مشکل."
+    },
+    {
+      "category": "access",
+      "sentence": "you should be able to clone the repository.",
+      "translation": "باید بتوانید مخزن را کلون کنید.",
+      "usage": "برای بیان اینکه فردی احتمالاً دسترسی لازم برای کلون کردن مخزن را دارد."
+    },
+    {
+      "category": "communication",
+      "sentence": "Could you first check.",
+      "translation": "می‌شود اول بررسی کنید؟",
+      "usage": "برای درخواست مؤدبانه اینکه بررسی یک موضوع در اولویت قرار بگیرد."
+    },
+    {
+      "category": "communication",
+      "sentence": "Thank you for your response.",
+      "translation": "از پاسخ شما متشکرم.",
+      "usage": "برای تشکر از کسی پس از دریافت پاسخ او."
+    },
+    {
+      "category": "communication",
+      "sentence": "I'll get in touch with them.",
+      "translation": "با آنها تماس خواهم گرفت.",
+      "usage": "برای اطلاع دادن اینکه با شخص یا گروه دیگری ارتباط برقرار خواهید کرد."
+    },
+    {
+      "category": "access",
+      "sentence": "You can check when your SSH key was last used in GitLab.",
+      "translation": "می‌توانید بررسی کنید کلید SSH شما آخرین بار چه زمانی در گیت‌لب استفاده شده است.",
+      "usage": "برای راهنمایی درباره بررسی زمان آخرین استفاده از یک کلید SSH در گیت‌لب."
+    },
+    {
+      "category": "communication",
+      "sentence": "Thank you very much for your assistance.",
+      "translation": "از کمک شما بسیار متشکرم.",
+      "usage": "برای تشکر رسمی و مؤکد از کمک کسی."
+    },
+    {
+      "category": "status_update",
+      "sentence": "I've made the changes.",
+      "translation": "تغییرات را اعمال کردم.",
+      "usage": "برای اطلاع دادن اینکه تغییرات درخواستی انجام شده‌اند."
+    },
+    {
+      "category": "troubleshooting",
+      "sentence": "I'm looking into the schema issue.",
+      "translation": "دارم مشکل اسکِما را بررسی می‌کنم.",
+      "usage": "برای اطلاع دادن اینکه در حال بررسی یک مشکل مربوط به اسکما هستید."
+    },
+    {
+      "category": "communication",
+      "sentence": "I'm not sure I fully understand it.",
+      "translation": "مطمئن نیستم آن را کاملاً درک کرده باشم.",
+      "usage": "برای بیان مؤدبانه اینکه بخشی از یک موضوع هنوز برای شما روشن نیست."
+    },
+    {
+      "category": "troubleshooting",
+      "sentence": "Could you please give me a brief overview of the production issue?",
+      "translation": "لطفاً می‌توانید یک مرور کلی کوتاه از مشکل محیط عملیاتی به من بدهید؟",
+      "usage": "برای درخواست توضیحی کوتاه درباره یک مشکل در محیط عملیاتی."
+    },
+    {
+      "category": "troubleshooting",
+      "sentence": "This exception occurred during application startup.",
+      "translation": "این استثنا هنگام راه‌اندازی برنامه رخ داد.",
+      "usage": "برای گزارش زمان وقوع یک استثنا در هنگام شروع به کار برنامه."
+    },
+    {
+      "category": "troubleshooting",
+      "sentence": "I couldn't find anything related to this.",
+      "translation": "نتوانستم چیزی مرتبط با این موضوع پیدا کنم.",
+      "usage": "برای گزارش اینکه در جست‌وجوها یا بررسی‌های انجام‌شده مورد مرتبطی پیدا نشده است."
+    },
+    {
+      "category": "communication",
+      "sentence": "I'm not entirely sure what the issue is.",
+      "translation": "کاملاً مطمئن نیستم مشکل چیست.",
+      "usage": "برای بیان محتاطانه اینکه علت یا ماهیت مشکل هنوز مشخص نیست."
+    },
+    {
+      "category": "communication",
+      "sentence": "in the first place",
+      "translation": "اصلاً؛ از همان ابتدا",
+      "usage": "برای اشاره به علت یا موقعیتی که از ابتدا مبنا یا نقطه شروع یک موضوع بوده است."
+    },
+    {
+      "category": "status_update",
+      "sentence": "The issue first occurred yesterday.",
+      "translation": "این مشکل نخستین بار دیروز رخ داد.",
+      "usage": "برای گزارش زمان اولین وقوع یک مشکل."
+    },
+    {
+      "category": "status_update",
+      "sentence": "I checked it locally, and everything looks fine.",
+      "translation": "آن را به‌صورت محلی بررسی کردم و همه‌چیز خوب به نظر می‌رسد.",
+      "usage": "برای گزارش نتیجه بررسی یک موضوع در محیط محلی."
     }
   ]
 }
